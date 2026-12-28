@@ -3,328 +3,476 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Symphony AI Studio</title>
+  <title>DerekAI</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #131314;
+      color: #e3e3e3;
       display: flex;
-      justify-content: center;
-      padding: 32px 16px;
-      margin: 0;
+      height: 100vh;
+      overflow: hidden;
     }
-    .container {
-      width: 100%;
-      max-width: 680px;
-      background: #1e293b;
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      border: 1px solid #334155;
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    h1 { margin: 0; font-size: 1.4rem; }
-    .clear-btn {
-      background: #334155;
-      color: #e2e8f0;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .clear-btn:hover { background: #475569; }
 
-    /* Custom Rich Model Dropdown */
+    /* Left Sidebar */
+    .sidebar {
+      width: 260px;
+      background: #1e1f20;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      transition: width 0.2s ease, padding 0.2s ease;
+      flex-shrink: 0;
+    }
+    .sidebar.collapsed {
+      width: 0;
+      padding: 16px 0;
+      overflow: hidden;
+    }
+    .new-chat-btn {
+      width: 100%;
+      padding: 12px 16px;
+      background: transparent;
+      border: 1px solid #444746;
+      border-radius: 999px;
+      color: #e3e3e3;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .new-chat-btn:hover { background: #282a2c; }
+    .sidebar-label {
+      font-size: 0.78rem;
+      color: #8e918f;
+      padding: 0 12px 8px;
+      font-weight: 600;
+    }
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chat-item {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: #c4c7c5;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-item:hover { background: #282a2c; }
+    .chat-item.active { background: #004a77; color: #c2e7ff; font-weight: 500; }
+
+    /* Main Workspace */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: relative;
+    }
+
+    /* Top Header & Model Dropdown */
+    .topbar {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      gap: 14px;
+    }
+    .menu-btn {
+      background: transparent;
+      border: none;
+      color: #c4c7c5;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 50%;
+    }
+    .menu-btn:hover { background: #282a2c; }
+
     .dropdown {
       position: relative;
-      width: 100%;
-      margin-bottom: 14px;
     }
-    .dropdown-btn {
-      width: 100%;
-      background: #0f172a;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: #f8fafc;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      text-align: left;
-    }
-    .dropdown-btn:hover { border-color: #6366f1; }
-    .model-title {
-      font-weight: 700;
-      font-size: 1rem;
+    .dropdown-trigger {
+      background: transparent;
+      border: none;
+      color: #e3e3e3;
+      font-size: 1.15rem;
+      font-weight: 600;
       display: flex;
       align-items: center;
       gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
     }
-    .badge {
-      font-size: 0.72rem;
-      background: #312e81;
-      color: #a5b4fc;
-      padding: 2px 8px;
+    .dropdown-trigger:hover { background: #282a2c; }
+    .model-pill {
+      font-size: 0.78rem;
+      background: #282a2c;
+      color: #a8c7fa;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-weight: 600;
-    }
-    .model-desc {
-      font-size: 0.82rem;
-      color: #94a3b8;
-      margin-top: 3px;
+      font-weight: 500;
     }
     .dropdown-menu {
       display: none;
       position: absolute;
       top: calc(100% + 6px);
       left: 0;
-      width: 100%;
-      background: #0f172a;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      overflow: hidden;
-      z-index: 20;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      width: 340px;
+      background: #1e1f20;
+      border: 1px solid #444746;
+      border-radius: 14px;
+      padding: 6px;
+      z-index: 100;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
     .dropdown-menu.open { display: block; }
-    .dropdown-item {
-      padding: 12px 14px;
-      cursor: pointer;
-      border-bottom: 1px solid #1e293b;
-    }
-    .dropdown-item:last-child { border-bottom: none; }
-    .dropdown-item:hover { background: #1e293b; }
-
-    /* Chat Area */
-    #chat-box {
-      height: 380px;
-      overflow-y: auto;
-      background: #0f172a;
-      padding: 16px;
+    .dropdown-option {
+      padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid #334155;
+      cursor: pointer;
+    }
+    .dropdown-option:hover { background: #282a2c; }
+    .opt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #e3e3e3;
+    }
+    .opt-badge {
+      font-size: 0.72rem;
+      color: #a8c7fa;
+      background: #004a77;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .opt-desc {
+      font-size: 0.8rem;
+      color: #9aa0a6;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    /* Messages Area */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      align-items: center;
+    }
+    .messages-container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .welcome {
+      margin-top: 18vh;
+      text-align: center;
+      color: #8e918f;
+    }
+    .welcome h2 {
+      font-size: 1.8rem;
+      color: #e3e3e3;
+      margin-bottom: 8px;
+      font-weight: 500;
     }
     .msg {
-      padding: 10px 14px;
-      border-radius: 10px;
-      line-height: 1.5;
-      max-width: 88%;
+      padding: 12px 18px;
+      border-radius: 18px;
+      line-height: 1.55;
+      max-width: 82%;
       word-wrap: break-word;
+      font-size: 0.96rem;
     }
     .msg.user {
-      background: #1d4ed8;
-      color: #ffffff;
+      background: #282a2c;
+      color: #e3e3e3;
       align-self: flex-end;
+      border-bottom-right-radius: 4px;
     }
     .msg.ai {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
+      background: transparent;
+      color: #e3e3e3;
       align-self: flex-start;
+      padding-left: 4px;
     }
-    .msg-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #a5b4fc;
+    .ai-header {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #a8c7fa;
       margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
-    .system-note {
+    .switch-note {
       text-align: center;
       font-size: 0.78rem;
-      color: #64748b;
-      margin: 4px 0;
+      color: #8e918f;
     }
 
-    /* Input Bar */
-    .input-row {
+    /* Bottom Pill Input Bar */
+    .input-wrapper {
+      padding: 12px 20px 24px;
       display: flex;
+      justify-content: center;
+    }
+    .input-pill {
+      width: 100%;
+      max-width: 760px;
+      background: #1e1f20;
+      border: 1px solid #444746;
+      border-radius: 999px;
+      padding: 8px 10px 8px 20px;
+      display: flex;
+      align-items: center;
       gap: 10px;
-      margin-top: 14px;
     }
-    input {
+    .input-pill:focus-within { border-color: #a8c7fa; }
+    .input-pill input {
       flex: 1;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: white;
-      font-size: 1rem;
-    }
-    input:focus { outline: none; border-color: #6366f1; }
-    .send-btn {
-      background: #6366f1;
-      color: white;
+      background: transparent;
       border: none;
-      padding: 0 22px;
-      border-radius: 10px;
-      font-weight: 700;
+      color: #e3e3e3;
       font-size: 1rem;
-      cursor: pointer;
+      outline: none;
     }
-    .send-btn:hover { background: #4f46e5; }
+    .send-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #a8c7fa;
+      color: #062e6f;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .send-circle:hover { background: #d3e3fd; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>Symphony AI Studio</h1>
-      <button class="clear-btn" onclick="clearChat()">New Chat</button>
-    </div>
 
-    <!-- Custom Model Dropdown with Descriptions -->
-    <div class="dropdown" id="model-dropdown">
-      <button class="dropdown-btn" onclick="toggleDropdown()">
-        <div>
-          <div class="model-title">
-            <span id="selected-name">Symphony</span>
-            <span class="badge" id="selected-badge">Flagship</span>
+  <aside class="sidebar" id="sidebar">
+    <button class="new-chat-btn" type="button" onclick="startNewChat()">
+      <span>+</span> New Chat
+    </button>
+    <div class="sidebar-label">Recent</div>
+    <div class="chat-list" id="chat-list"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
+
+      <div class="dropdown" id="model-dropdown">
+        <button class="dropdown-trigger" type="button" onclick="toggleDropdown(event)">
+          <span>DerekAI</span>
+          <span class="model-pill" id="current-model-pill">Symphony ▾</span>
+        </button>
+
+        <div class="dropdown-menu" id="dropdown-menu">
+          <div class="dropdown-option" onclick="chooseModel('pulse')">
+            <div class="opt-header"><span>Pulse</span><span class="opt-badge">Nano</span></div>
+            <div class="opt-desc">Ultra-fast neural classifier for instant intent detection.</div>
           </div>
-          <div class="model-desc" id="selected-desc">Multi-instrument orchestrator with neural chat, math engine, and deep web research.</div>
-        </div>
-        <span>▼</span>
-      </button>
-
-      <div class="dropdown-menu" id="dropdown-menu">
-        <div class="dropdown-item" onclick="selectModel('pulse')">
-          <div class="model-title">Pulse <span class="badge">Nano</span></div>
-          <div class="model-desc">Ultra-fast neural classifier built for instant intent detection (Greeting, Question, Urgent).</div>
-        </div>
-        <div class="dropdown-item" onclick="selectModel('solo')">
-          <div class="model-title">Solo <span class="badge">Standard</span></div>
-          <div class="model-desc">1.67M-parameter Transformer trained from scratch for everyday casual conversation.</div>
-        </div>
-        <div class="dropdown-item" onclick="selectModel('harmony')">
-          <div class="model-title">Harmony <span class="badge">Pro</span></div>
-          <div class="model-desc">GPT-style neural core paired with live search for quick factual and trivia lookups.</div>
-        </div>
-        <div class="dropdown-item" onclick="selectModel('symphony')">
-          <div class="model-title">Symphony <span class="badge">Flagship</span></div>
-          <div class="model-desc">Multi-instrument orchestrator with neural chat, math engine, and deep web research.</div>
+          <div class="dropdown-option" onclick="chooseModel('solo')">
+            <div class="opt-header"><span>Solo</span><span class="opt-badge">Standard</span></div>
+            <div class="opt-desc">1.67M-parameter Transformer trained from scratch for everyday chat.</div>
+          </div>
+          <div class="dropdown-option" onclick="chooseModel('harmony')">
+            <div class="opt-header"><span>Harmony</span><span class="opt-badge">Pro</span></div>
+            <div class="opt-desc">GPT neural core paired with live search for quick factual lookups.</div>
+          </div>
+          <div class="dropdown-option" onclick="chooseModel('symphony')">
+            <div class="opt-header"><span>Symphony</span><span class="opt-badge">Flagship</span></div>
+            <div class="opt-desc">Multi-instrument orchestrator with neural chat, math engine, and deep research.</div>
+          </div>
         </div>
       </div>
+    </header>
+
+    <div class="chat-scroll" id="chat-scroll">
+      <div class="messages-container" id="messages-container"></div>
     </div>
 
-    <div id="chat-box"></div>
-
-    <div class="input-row">
-      <input type="text" id="prompt" placeholder="Message Symphony..." onkeydown="if(event.key==='Enter') sendMessage()" />
-      <button class="send-btn" onclick="sendMessage()">Send</button>
+    <div class="input-wrapper">
+      <div class="input-pill">
+        <input type="text" id="prompt-input" placeholder="Message DerekAI..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="send-circle" type="button" onclick="sendMessage()">→</button>
+      </div>
     </div>
-  </div>
+  </main>
 
   <script>
-    const MODELS = {
-      pulse: {
-        name: "Pulse",
-        badge: "Nano",
-        desc: "Ultra-fast neural classifier built for instant intent detection (Greeting, Question, Urgent)."
-      },
-      solo: {
-        name: "Solo",
-        badge: "Standard",
-        desc: "1.67M-parameter Transformer trained from scratch for everyday casual conversation."
-      },
-      harmony: {
-        name: "Harmony",
-        badge: "Pro",
-        desc: "GPT-style neural core paired with live search for quick factual and trivia lookups."
-      },
-      symphony: {
-        name: "Symphony",
-        badge: "Flagship",
-        desc: "Multi-instrument orchestrator with neural chat, math engine, and deep web research."
-      }
+    const MODEL_LABELS = {
+      pulse: "Pulse",
+      solo: "Solo",
+      harmony: "Harmony",
+      symphony: "Symphony"
     };
 
-    let currentModel = localStorage.getItem("selectedModel") || "symphony";
-    let chatHistory = JSON.parse(localStorage.getItem("symphonyChatHistory") || "[]");
+    let selectedModel = localStorage.getItem("derekai_model") || "symphony";
+    let sessions = JSON.parse(localStorage.getItem("derekai_sessions") || "[]");
+    let activeSessionId = localStorage.getItem("derekai_active_id") || null;
 
-    function toggleDropdown() {
+    function saveState() {
+      localStorage.setItem("derekai_model", selectedModel);
+      localStorage.setItem("derekai_sessions", JSON.stringify(sessions));
+      if (activeSessionId) {
+        localStorage.setItem("derekai_active_id", activeSessionId);
+      }
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    }
+
+    function toggleDropdown(e) {
+      e.stopPropagation();
       document.getElementById("dropdown-menu").classList.toggle("open");
     }
 
-    // Close dropdown if user clicks outside
-    window.addEventListener("click", (e) => {
-      if (!document.getElementById("model-dropdown").contains(e.target)) {
-        document.getElementById("dropdown-menu").classList.remove("open");
-      }
+    window.addEventListener("click", function() {
+      document.getElementById("dropdown-menu").classList.remove("open");
     });
 
-    function selectModel(key, silent = false) {
-      const changed = currentModel !== key;
-      currentModel = key;
-      localStorage.setItem("selectedModel", key);
-
-      document.getElementById("selected-name").textContent = MODELS[key].name;
-      document.getElementById("selected-badge").textContent = MODELS[key].badge;
-      document.getElementById("selected-desc").textContent = MODELS[key].desc;
-      document.getElementById("prompt").placeholder = `Message ${MODELS[key].name}...`;
+    function chooseModel(modelKey) {
+      const changed = selectedModel !== modelKey;
+      selectedModel = modelKey;
+      document.getElementById("current-model-pill").textContent = MODEL_LABELS[modelKey] + " ▾";
       document.getElementById("dropdown-menu").classList.remove("open");
 
-      if (changed && !silent && chatHistory.length > 0) {
-        chatHistory.push({ role: "system", text: `Switched to ${MODELS[key].name}` });
-        saveAndRender();
-      }
-    }
+      const current = sessions.find(function(s) { return s.id === activeSessionId; });
+if (changed && current && current.messages.length > 0) {
+current.messages.push({ role: "system", text: "Switched to " + MODEL_LABELS[modelKey] });
+}
+saveState();
+renderMessages();
+}
+function startNewChat() {
+const newId = "chat-" + Date.now();
+sessions.unshift({ id: newId, title: "New Conversation", messages: [] });
+activeSessionId = newId;
+saveState();
+renderSidebar();
+renderMessages();
+document.getElementById("prompt-input").focus();
+}
+function switchChat(id) {
+activeSessionId = id;
+saveState();
+renderSidebar();
+renderMessages();
+}
+function renderSidebar() {
+const list = document.getElementById("chat-list");
+list.innerHTML = "";
+sessions.forEach(function(s) {
+const div = document.createElement("div");
+div.className = "chat-item" + (s.id === activeSessionId ? " active" : "");
+div.textContent = s.title;
+div.onclick = function() { switchChat(s.id); };
+list.appendChild(div);
+});
+}
+function renderMessages() {
+const container = document.getElementById("messages-container");
+const current = sessions.find(function(s) { return s.id === activeSessionId; });
+container.innerHTML = "";
+if (!current || current.messages.length === 0) {
+const welcome = document.createElement("div");
+welcome.className = "welcome";
+welcome.innerHTML = "Hello, DerekChoose Pulse, Solo, Harmony, or Symphony above to start chatting.";
+container.appendChild(welcome);
+return;
+}
+current.messages.forEach(function(m) {
+if (m.role === "user") {
+const div = document.createElement("div");
+div.className = "msg user";
+div.textContent = m.text;
+container.appendChild(div);
+} else if (m.role === "ai") {
+const div = document.createElement("div");
+div.className = "msg ai";
+div.innerHTML = "" + m.model + "" + m.text + "";
+container.appendChild(div);
+} else if (m.role === "system") {
+const div = document.createElement("div");
+div.className = "switch-note";
+div.textContent = "— " + m.text + " —";
+container.appendChild(div);
+}
+});
+const scroller = document.getElementById("chat-scroll");
+scroller.scrollTop = scroller.scrollHeight;
+}
+async function sendMessage() {
+const input = document.getElementById("prompt-input");
+const text = input.value.trim();
+if (!text) return;
+if (!activeSessionId || !sessions.find(function(s) { return s.id === activeSessionId; })) {
+startNewChat();
+}
+const current = sessions.find(function(s) { return s.id === activeSessionId; });
+if (current.messages.length === 0) {
+current.title = text.slice(0, 32);
+}
+current.messages.push({ role: "user", text: text });
+input.value = "";
+saveState();
+renderSidebar();
+renderMessages();
+const container = document.getElementById("messages-container");
+const thinking = document.createElement("div");
+thinking.className = "msg ai";
+thinking.innerHTML = "" + MODEL_LABELS[selectedModel] + "Thinking...";
+container.appendChild(thinking);
+document.getElementById("chat-scroll").scrollTop = document.getElementById("chat-scroll").scrollHeight;
+try {
+const res = await fetch("/chat", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ model: selectedModel, message: text })
+});
+const data = await res.json();
+current.messages.push({ role: "ai", model: MODEL_LABELS[selectedModel], text: data.reply });
+} catch (err) {
+current.messages.push({
+role: "ai",
+model: MODEL_LABELS[selectedModel],
+text: "Could not reach server.py! Make sure python server.py is running in your Codespace and open port 5000."
+});
+}
+saveState();
+renderMessages();
+}
+document.getElementById("current-model-pill").textContent = MODEL_LABELS[selectedModel] + " ▾";
+if (sessions.length === 0) {
+startNewChat();
+} else {
+if (!activeSessionId) activeSessionId = sessions[0].id;
+renderSidebar();
+renderMessages();
+}
 
-    function saveAndRender() {
-      localStorage.setItem("symphonyChatHistory", JSON.stringify(chatHistory));
-      const chatBox = document.getElementById("chat-box");
-      chatBox.innerHTML = "";
-
-      chatHistory.forEach((item) => {
-        if (item.role === "user") {
-          chatBox.innerHTML += `<div class="msg user">${item.text}</div>`;
-        } else if (item.role === "ai") {
-          chatBox.innerHTML += `
-            <div class="msg ai">
-              <div class="msg-tag">${item.model}</div>
-              <div>${item.text}</div>
-            </div>`;
-        } else if (item.role === "system") {
-          chatBox.innerHTML += `<div class="system-note">— ${item.text} —</div>`;
-        }
-      });
-
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function clearChat() {
-      chatHistory = [];
-      saveAndRender();
-    }
-
-    async function sendMessage() {
-      const input = document.getElementById("prompt");
-      const text = input.value.trim();
-      if (!text) return;
-
-      chatHistory.push({ role: "user", text });
-      input.value = "";
-      saveAndRender();
-
-      const chatBox = document.getElementById("chat-box");
-      const loadingDiv = document.createElement("div");
-      loadingDiv.className = "msg ai";
-      loadingDiv.innerHTML = `<div class="msg-tag">${MODELS[currentModel].name}</div><div><em>Thinking...</em></div>`;
-      chatBox.appendChild(loadingDiv);
-      chatBox.scrollTop = chatBox.scrollHeight;
-
-      try {
-        const res = await fetch("/chat", {
-          method: "POST",
