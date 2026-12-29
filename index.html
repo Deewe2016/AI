@@ -13,9 +13,14 @@
     .new-chat-btn:hover { background: #282a2c; }
     .sidebar-label { font-size: 0.78rem; color: #8e918f; padding: 0 12px 8px; font-weight: 600; }
     .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-    .chat-item { padding: 10px 14px; border-radius: 999px; font-size: 0.88rem; color: #c4c7c5; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-item { padding: 8px 10px 8px 14px; border-radius: 999px; font-size: 0.88rem; color: #c4c7c5; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .chat-item:hover { background: #282a2c; }
     .chat-item.active { background: #004a77; color: #c2e7ff; font-weight: 500; }
+    .chat-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-actions { display: flex; gap: 2px; opacity: 0.65; flex-shrink: 0; }
+    .chat-item:hover .chat-actions, .chat-item.active .chat-actions { opacity: 1; }
+    .chat-action-btn { background: transparent; border: none; color: inherit; cursor: pointer; padding: 2px 5px; border-radius: 6px; font-size: 0.8rem; }
+    .chat-action-btn:hover { background: rgba(255, 255, 255, 0.16); }
     .main { flex: 1; display: flex; flex-direction: column; height: 100vh; }
     .topbar { display: flex; align-items: center; padding: 14px 20px; gap: 14px; }
     .menu-btn { background: transparent; border: none; color: #c4c7c5; font-size: 1.3rem; cursor: pointer; padding: 6px 10px; border-radius: 50%; }
@@ -119,14 +124,68 @@
     }
     document.getElementById("new-chat-btn").onclick = newChat;
 
+    function renameChat(id, e) {
+      e.stopPropagation();
+      const s = sessions.find(item => item.id === id);
+      if (!s) return;
+      const nextTitle = prompt("Rename chat:", s.title || "New Conversation");
+      if (nextTitle && nextTitle.trim() !== "") {
+        s.title = nextTitle.trim();
+        save();
+        renderSidebar();
+      }
+    }
+
+    function deleteChat(id, e) {
+      e.stopPropagation();
+      if (!confirm("Delete this chat?")) return;
+      sessions = sessions.filter(item => item.id !== id);
+      if (activeId === id) {
+        if (sessions.length > 0) {
+          activeId = sessions[0].id;
+        } else {
+          newChat();
+          return;
+        }
+      }
+      save();
+      renderSidebar();
+      renderMessages();
+    }
+
     function renderSidebar() {
       const list = document.getElementById("chat-list");
       list.innerHTML = "";
       sessions.forEach(s => {
         const d = document.createElement("div");
         d.className = "chat-item" + (s.id === activeId ? " active" : "");
-        d.textContent = s.title;
         d.onclick = () => { activeId = s.id; save(); renderSidebar(); renderMessages(); };
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "chat-title";
+        titleSpan.textContent = s.title;
+
+        const actions = document.createElement("div");
+        actions.className = "chat-actions";
+
+        const renameBtn = document.createElement("button");
+        renameBtn.className = "chat-action-btn";
+        renameBtn.type = "button";
+        renameBtn.title = "Rename";
+        renameBtn.textContent = "✏️";
+        renameBtn.onclick = (e) => renameChat(s.id, e);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "chat-action-btn";
+        deleteBtn.type = "button";
+        deleteBtn.title = "Delete";
+        deleteBtn.textContent = "🗑️";
+        deleteBtn.onclick = (e) => deleteChat(s.id, e);
+
+        actions.appendChild(renameBtn);
+        actions.appendChild(deleteBtn);
+        d.appendChild(titleSpan);
+        d.appendChild(actions);
         list.appendChild(d);
       });
     }
