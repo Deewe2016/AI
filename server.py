@@ -14,32 +14,14 @@ app = Flask(__name__)
 def format_reply(text):
     if not text:
         return ""
-    # Remove Wikipedia section headers like == Heading == or === Subheading ===
     text = re.sub(r"={2,}\s*[^=]+?\s*={2,}", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
-    # Keep short replies as plain text
     sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
     if len(sents) <= 2 and len(text) < 220:
         return text
-    # Use bullet points for longer responses
-    return "\n".join(f"• {s}" for s in sents)
+    items = "".join(f"<li>{s}</li>" for s in sents)
+    return f'<ul class="harmony-list">{items}</ul>'
 
-
-# --- 1. PULSE ---
-class PulseNet(nn.Module):
-    def __init__(self, i, h, o):
-        super().__init__()
-        self.layer1 = nn.Linear(i, h)
-        self.relu = nn.ReLU()
-        self.layer2 = nn.Linear(h, o)
-    def forward(self, x):
-        return self.layer2(self.relu(self.layer1(x)))
-
-p_ck = torch.load("pulse_model.pth", weights_only=True)
-p_v, p_c = p_ck["vocab"], p_ck["categories"]
-p_mod = PulseNet(len(p_v), 16, len(p_c))
-p_mod.load_state_dict(p_ck["model_state"])
-p_mod.eval()
 
 def run_pulse(msg):
     vec = torch.zeros(len(p_v))
@@ -246,6 +228,8 @@ def chat():
     is_casual = raw_low in CASUAL_WORDS
     msg = raw_msg if is_casual else build_context_query(raw_msg, hist)
 
+    if raw_low in {"ok", "okay", "k", "kk", "alright", "cool", "got it"}:
+        return jsonify({"reply": "Got it! What would you like to ask next?"})
     if m == "pulse":
         res = run_pulse(msg)
     elif m == "solo":
