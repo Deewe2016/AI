@@ -231,8 +231,10 @@ def chat():
     if re.search(r"\b(your|ur)\s+(nam|name|nme)\b|\bwho are you\b", raw_low):
         name = "Harmony" if m == "harmony" else ("Pulse" if m == "pulse" else ("Solo" if m == "solo" else "Symphony"))
         return jsonify({"reply": f"My name is {name}."})
-    if raw_low in {"ok", "okay", "k", "kk", "alright", "cool", "got it"}:
+    if raw_low in {"ok", "oka", "okay", "okey", "oki", "okie", "k", "kk", "alright", "cool", "got it", "sure", "yep", "yes", "yeah"}:
         return jsonify({"reply": "Got it! What would you like to ask next?"})
+    if raw_low in {"idk", "i dont know", "i don't know", "dunno", "not sure", "nothing", "nm", "nvm"}:
+        return jsonify({"reply": "No worries! You can ask me about a topic, a quick fact, or just say hi."})
     if m == "pulse":
         res = run_pulse(msg)
     elif m == "solo":
