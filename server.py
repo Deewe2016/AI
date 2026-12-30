@@ -107,7 +107,7 @@ def gen_gpt(mod, w2i, i2w, msg, ctx=24, temp=0.3):
 
 h_ck = torch.load("harmony_v3.pth", weights_only=True)
 h_w2i, h_i2w = h_ck["word2idx"], h_ck["idx2word"]
-h_mod = CausalGPT(len(h_w2i), 128, num_layers=2)
+h_mod = CausalGPT(len(h_w2i), 128, num_layers=4)
 h_mod.load_state_dict(h_ck["model_state"])
 h_mod.eval()
 
