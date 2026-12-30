@@ -1,3 +1,4 @@
+import difflib
 import os
 import warnings
 warnings.filterwarnings("ignore")
@@ -10,6 +11,32 @@ from ddgs import DDGS
 from flask import Flask, request, jsonify, send_from_directory
 
 app = Flask(__name__)
+
+INTENT_PHRASES = {
+    "ok": "Got it! What would you like to ask next?",
+    "okay": "Got it! What would you like to ask next?",
+    "alright": "Got it! What would you like to ask next?",
+    "sure": "Got it! What would you like to ask next?",
+    "got it": "Got it! What would you like to ask next?",
+    "i dont know": "No worries! You can ask me about a topic, a quick fact, or just say hi.",
+    "idk": "No worries! You can ask me about a topic, a quick fact, or just say hi.",
+    "nothing": "No worries! Let me know whenever you want to look something up.",
+}
+
+NAME_PHRASES = ["what is your name", "whats your name", "who are you", "your name"]
+
+def match_intent(text, model_name):
+    if not text:
+        return None
+    # Check name questions with fuzzy matching (cutoff=0.65 catches most typos)
+    if difflib.get_close_matches(text, NAME_PHRASES, n=1, cutoff=0.65):
+        return f"My name is {model_name}."
+    # Check casual words/phrases with fuzzy matching
+    hits = difflib.get_close_matches(text, INTENT_PHRASES.keys(), n=1, cutoff=0.7)
+    if hits:
+        return INTENT_PHRASES[hits[0]]
+    return None
+
 
 def format_reply(text):
     if not text:
