@@ -41,13 +41,27 @@ def match_intent(text, model_name):
 def format_reply(text):
     if not text:
         return ""
+    # Strip Wikipedia section headers (== Heading ==) and citation numbers ([1], [6][7][8])
     text = re.sub(r"={2,}\s*[^=]+?\s*={2,}", " ", text)
+    text = re.sub(r"\[\d+\]", "", text)
+    # Remove noisy parentheticals like (French: ...)
+    text = re.sub(r"\s*\([^)]{0,60}\)", "", text)
     text = re.sub(r"\s+", " ", text).strip()
-    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
-    if len(sents) <= 2 and len(text) < 220:
+
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if len(s.strip()) > 12]
+    if not sents:
         return text
-    items = "".join(f"<li>{s}</li>" for s in sents)
-    return f'<ul class="harmony-list">{items}</ul>'
+    if len(sents) <= 2 and len(text) < 200:
+        return " ".join(sents)
+
+    # Keep up to 3 concise bullet points
+    concise = []
+    for s in sents[:3]:
+        words = s.split()
+        if len(words) > 22:
+            s = " ".join(words[:22]).rstrip(",;:") + "..."
+        concise.append(f"<li>{s}</li>")
+    return f'<ul class="harmony-list">{"".join(concise)}</ul>'
 
 
 def run_pulse(msg):
@@ -253,7 +267,7 @@ def chat():
     m, raw_msg, hist = d.get("model", "symphony"), d.get("message", ""), d.get("history", [])
     raw_low = re.sub(r"[?!.,]", "", raw_msg.lower()).strip()
     is_casual = raw_low in CASUAL_WORDS
-    msg = raw_msg if is_casual else build_context_query(raw_msg, hist)
+    msg = raw_msg if (is_casual or re.match(r"^(who|what|where|when|why|how)\b", raw_low)) else build_context_query(raw_msg, hist)
 
     if re.search(r"\b(your|ur)\s+(nam|name|nme)\b|\bwho are you\b", raw_low):
         name = "Harmony" if m == "harmony" else ("Pulse" if m == "pulse" else ("Solo" if m == "solo" else "Symphony"))
