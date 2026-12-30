@@ -105,7 +105,7 @@ def gen_gpt(mod, w2i, i2w, msg, ctx=24, temp=0.3):
             tokens.append(nid)
     return " ".join(words)
 
-h_ck = torch.load("harmony_gpt.pth", weights_only=True)
+h_ck = torch.load("harmony_v3.pth", weights_only=True)
 h_w2i, h_i2w = h_ck["word2idx"], h_ck["idx2word"]
 h_mod = CausalGPT(len(h_w2i), 128, num_layers=2)
 h_mod.load_state_dict(h_ck["model_state"])
@@ -236,7 +236,7 @@ def chat():
     elif m == "solo":
         res = run_solo(msg)
     elif m == "harmony":
-        res = gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3) if is_casual else (web_search(msg, 2) or gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3))
+        res = gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3)
     else:
         res = try_math(raw_msg.lower().strip()) or (gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35) if is_casual else (web_search(msg, 4) or gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35)))
     return jsonify({"reply": polish(res, raw_msg)})
