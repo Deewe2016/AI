@@ -11,6 +11,20 @@ from flask import Flask, request, jsonify, send_from_directory
 
 app = Flask(__name__)
 
+def format_reply(text):
+    if not text:
+        return ""
+    # Remove Wikipedia section headers like == Heading == or === Subheading ===
+    text = re.sub(r"={2,}\s*[^=]+?\s*={2,}", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    # Keep short replies as plain text
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    if len(sents) <= 2 and len(text) < 220:
+        return text
+    # Use bullet points for longer responses
+    return "\n".join(f"• {s}" for s in sents)
+
+
 # --- 1. PULSE ---
 class PulseNet(nn.Module):
     def __init__(self, i, h, o):
@@ -240,7 +254,7 @@ def chat():
         res = gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3) if is_casual else (web_search(msg, 4) or gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3))
     else:
         res = try_math(raw_msg.lower().strip()) or (gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35) if is_casual else (web_search(msg, 4) or gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35)))
-    return jsonify({"reply": res.strip()})
+    return jsonify({"reply": format_reply(res)})
 
 
 @app.route("/search", methods=["POST"])
