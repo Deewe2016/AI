@@ -237,11 +237,20 @@ def chat():
     elif m == "solo":
         res = run_solo(msg)
     elif m == "harmony":
-        res = gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3)
+        res = gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3) if is_casual else (web_search(msg, 4) or gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3))
     else:
         res = try_math(raw_msg.lower().strip()) or (gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35) if is_casual else (web_search(msg, 4) or gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35)))
     return jsonify({"reply": res.strip()})
 
+
+@app.route("/search", methods=["POST"])
+def search_route():
+    data = request.get_json(silent=True) or {}
+    q = (data.get("q") or data.get("query") or data.get("message") or "").strip()
+    if not q:
+        return jsonify({"error": "Missing query"}), 400
+    return jsonify({"query": q, "results": web_search(q)})
+
 if __name__ == "__main__":
-    print("\nCLEAN BULLET + MEMORY SERVER READY ON PORT 5000!")
+    print("\nHARMONY SERVER READY!")
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
