@@ -228,6 +228,9 @@ def chat():
     is_casual = raw_low in CASUAL_WORDS
     msg = raw_msg if is_casual else build_context_query(raw_msg, hist)
 
+    if re.search(r"\b(your|ur)\s+(nam|name|nme)\b|\bwho are you\b", raw_low):
+        name = "Harmony" if m == "harmony" else ("Pulse" if m == "pulse" else ("Solo" if m == "solo" else "Symphony"))
+        return jsonify({"reply": f"My name is {name}."})
     if raw_low in {"ok", "okay", "k", "kk", "alright", "cool", "got it"}:
         return jsonify({"reply": "Got it! What would you like to ask next?"})
     if m == "pulse":
