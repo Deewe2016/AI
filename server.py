@@ -239,7 +239,7 @@ def chat():
         res = gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3)
     else:
         res = try_math(raw_msg.lower().strip()) or (gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35) if is_casual else (web_search(msg, 4) or gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35)))
-    return jsonify({"reply": polish(res, raw_msg)})
+    return jsonify({"reply": res.strip()})
 
 if __name__ == "__main__":
     print("\nCLEAN BULLET + MEMORY SERVER READY ON PORT 5000!")
