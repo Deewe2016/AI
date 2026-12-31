@@ -152,7 +152,7 @@ class CausalGPT(nn.Module):
         mask = nn.Transformer.generate_square_subsequent_mask(T)
         return self.fc(self.blocks(self.tok_emb(x) + self.pos_emb(pos), mask=mask, is_causal=True))
 
-def clean_gpt_reply(gen_gpt(mod, w2i, i2w, msg, ctx=24, temp=0.3)):
+def gen_gpt(mod, w2i, i2w, msg, ctx=24, temp=0.3):
     clean = " ".join(re.sub(r"[^a-zA-Z0-9\s\?\!\.\'\+\-\=\*\/\,]", "", msg.lower()).split())
     tokens = [w2i.get(w, 3) for w in clean.split()][:12] + [1]
     words = []
@@ -304,7 +304,8 @@ def chat():
     m_like = re.match(r"^(?:i\s+(?:really\s+)?(?:like|love|enjoy|prefer)|my\s+fav(?:ou?rite)?\s+is)\s+(.+)$", raw_low)
     if m_like:
         topic = m_like.group(1).strip()
-        return jsonify({"reply": f"{topic.upper() if topic == \"stem\" else topic.capitalize()} is a great pick! What do you like most about it?"})
+        label = "STEM" if topic == "stem" else topic.capitalize()
+        return jsonify({"reply": f"{label} is a great pick! What do you like most about it?"})
     if m == "pulse":
         res = run_pulse(msg)
     elif m == "solo":
