@@ -328,13 +328,22 @@ def chat():
         label = "STEM" if topic == "stem" else topic.capitalize()
         return jsonify({"reply": f"{label} is a great pick! What do you like most about it?"})
 
+    # 1. Catch typos in greetings FIRST (e.g. "helo", "hllo", "hii", "heyy")
+    _greet_words = ["hi", "hey", "hello", "yo", "sup", "hola", "greetings", "howdy"]
+    _first_word = raw_low.split()[0] if raw_low.split() else ""
+    if len(raw_low.split()) <= 2 and (
+        _first_word in _greet_words
+        or difflib.get_close_matches(_first_word, _greet_words, n=1, cutoff=0.72)
+    ):
+        return jsonify({"reply": "Hey! How can I help you today?"})
+
+    # 2. Only hit Wikipedia for real questions/lookups (not casual 4-word chats)
     _is_question = bool(
         raw_msg.strip().endswith("?")
         or re.match(r"^(who|what|where|when|why|how|which|explain|define|tell me|can you)\b", raw_low)
-        or len(raw_low.split()) >= 4
     )
-    if not _is_question and not re.match(r"^(hi|hey|hello|yo)\b", raw_low):
-        return jsonify({"reply": f"That sounds cool! Tell me more about {raw_low}, or ask me a question anytime."})
+    if not _is_question:
+        return jsonify({"reply": f"Gotcha! Feel free to ask me a question about {raw_low} or anything else."})
     if m == "pulse":
         res = run_pulse(msg)
     elif m == "solo":
