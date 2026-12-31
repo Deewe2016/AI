@@ -13,6 +13,17 @@ from flask import Flask, request, jsonify, send_from_directory
 app = Flask(__name__)
 
 INTENT_PHRASES = {
+    "thx": "You're welcome! Let me know if you want to look up anything else.",
+    "thanks": "You're welcome! Let me know if you want to look up anything else.",
+    "tysm": "You're welcome! Let me know if you want to look up anything else.",
+    "thank you": "You're welcome! Let me know if you want to look up anything else.",
+    "bye": "See you later! Come back anytime you have a question.",
+    "goodbye": "See you later! Come back anytime you have a question.",
+    "lol": "Glad that was funny! What do you want to ask next?",
+    "haha": "Glad that was funny! What do you want to ask next?",
+    "nice": "Right? Let me know if you want to explore another topic.",
+    "cool": "Nice! What else are you curious about?",
+
     "ok": "Got it! What would you like to ask next?",
     "okay": "Got it! What would you like to ask next?",
     "alright": "Got it! What would you like to ask next?",
@@ -37,6 +48,18 @@ def match_intent(text, model_name):
         return INTENT_PHRASES[hits[0]]
     return None
 
+
+
+def clean_gpt_reply(text):
+    if not text:
+        return "I'm not sure about that one—try asking a factual question or rephrasing!"
+    words = text.lower().split()
+    # If too short or repetitive (like "the first the above the ftb..."), return a clean fallback
+    if len(words) >= 6 and len(set(words)) / len(words) < 0.65:
+        return "I'm not sure about that one—try asking a factual question or rephrasing!"
+    if words.count("the") >= 3 and len(words) <= 10:
+        return "I'm not sure about that one—try asking a factual question or rephrasing!"
+    return text
 
 def format_reply(text):
     if not text:
@@ -129,7 +152,7 @@ class CausalGPT(nn.Module):
         mask = nn.Transformer.generate_square_subsequent_mask(T)
         return self.fc(self.blocks(self.tok_emb(x) + self.pos_emb(pos), mask=mask, is_causal=True))
 
-def gen_gpt(mod, w2i, i2w, msg, ctx=24, temp=0.3):
+def clean_gpt_reply(gen_gpt(mod, w2i, i2w, msg, ctx=24, temp=0.3)):
     clean = " ".join(re.sub(r"[^a-zA-Z0-9\s\?\!\.\'\+\-\=\*\/\,]", "", msg.lower()).split())
     tokens = [w2i.get(w, 3) for w in clean.split()][:12] + [1]
     words = []
@@ -287,9 +310,9 @@ def chat():
     elif m == "solo":
         res = run_solo(msg)
     elif m == "harmony":
-        res = gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3) if is_casual else (web_search(msg, 4) or gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3))
+        res = clean_gpt_reply(gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3)) if is_casual else (web_search(msg, 4) or clean_gpt_reply(gen_gpt(h_mod, h_w2i, h_i2w, msg, 24, 0.3)))
     else:
-        res = try_math(raw_msg.lower().strip()) or (gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35) if is_casual else (web_search(msg, 4) or gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35)))
+        res = try_math(raw_msg.lower().strip()) or (clean_gpt_reply(gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35)) if is_casual else (web_search(msg, 4) or clean_gpt_reply(gen_gpt(y_mod, y_w2i, y_i2w, msg, 28, 0.35))))
     return jsonify({"reply": format_reply(res)})
 
 
