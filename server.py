@@ -304,6 +304,9 @@ def chat():
     m_like = re.match(r"^(?:i\s+(?:really\s+)?(?:like|love|enjoy|prefer)|my\s+fav(?:ou?rite)?\s+is)\s+(.+)$", raw_low)
     if m_like:
         topic = m_like.group(1).strip()
+        if difflib.get_close_matches(topic, ["stem", "science", "robotics", "engineering"], n=1, cutoff=0.75):
+            if difflib.get_close_matches(topic, ["stem"], n=1, cutoff=0.75):
+                return jsonify({"reply": "STEM (science, technology, engineering, and math) is awesome! Are you into coding, robotics, building, or something else?"})
         label = "STEM" if topic == "stem" else topic.capitalize()
         return jsonify({"reply": f"{label} is a great pick! What do you like most about it?"})
 
