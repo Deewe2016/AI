@@ -441,6 +441,35 @@
       return el;
     }
 
+    
+    function applyReplyText(el, rawText) {
+      const text = String(rawText || "").trim();
+      const lower = text.toLowerCase();
+      if (lower.startsWith("<ul") && lower.includes("</ul>")) {
+        const inner = text.replace(/^<ul[^>]*>/i, "").replace(/<\/ul>[\s\S]*$/i, "");
+        const parts = inner.split(/<li[^>]*>/i).slice(1);
+        const ul = document.createElement("ul");
+        ul.className = "harmony-list";
+        parts.forEach(part => {
+          const cleanItem = part
+            .replace(/<\/li>[\s\S]*$/i, "")
+            .replace(/<[^>]+>/g, "")
+            .replace(/\.\.\.$/, "")
+            .trim();
+          if (cleanItem) {
+            const li = document.createElement("li");
+            li.textContent = cleanItem;
+            ul.appendChild(li);
+          }
+        });
+        el.innerHTML = "";
+        el.appendChild(ul);
+        return true;
+      }
+      el.textContent = text;
+      return false;
+    }
+
     function render() {
       document.getElementById("codeTabBtn").classList.toggle("active", inCodeView);
 
@@ -504,7 +533,7 @@
         active.messages.forEach(m => {
           const div = document.createElement("div");
           div.className = "msg " + m.role;
-          div.textContent = m.content;
+          if (m.role === 'assistant') { applyReplyText(div, m.content); } else { div.textContent = m.content; }
           messagesEl.appendChild(div);
         });
         chatScroll.scrollTop = chatScroll.scrollHeight;
