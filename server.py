@@ -50,6 +50,24 @@ def match_intent(text, model_name):
 
 
 
+
+def is_relevant_snippet(query, snippet):
+    if not snippet:
+        return False
+    stop = {"the", "a", "an", "is", "are", "was", "were", "what", "who", "where", "when", "why", "how", "of", "in", "on", "to", "for", "with", "and", "or", "tell", "me", "about", "define", "explain"}
+    q_words = [w for w in re.findall(r"[a-z0-9]+", query.lower()) if w not in stop and len(w) > 2]
+    if not q_words:
+        return True
+    s_low = snippet.lower()
+    return any(w in s_low for w in q_words)
+
+
+def web_search(q, max_sents=4):
+    res = _raw_web_search(q, max_sents)
+    if res and not is_relevant_snippet(q, res):
+        return None
+    return res
+
 def clean_gpt_reply(text):
     if not text:
         return "I'm not sure about that one—try asking a factual question or rephrasing!"
@@ -221,7 +239,7 @@ def try_math(text):
     return None
 
 # --- 5. CLEAN RESEARCH & BULLET FORMATTING ---
-def web_search(q, max_sents=4):
+def _raw_web_search(q, max_sents=4):
     try:
         topic = re.sub(r"^(what is a|what is an|what is the|what is|who is|where is|tell me about|explain|how old is)\s+", "", q.lower()).strip("?.! ")
         if "how old is" in q.lower():
