@@ -48,7 +48,7 @@ def format_reply(text):
     text = re.sub(r"\s*\([^)]{0,60}\)", "", text)
     text = re.sub(r"\s+", " ", text).strip()
 
-    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if len(s.strip()) > 12]
+    sents = [s.strip() for s in re.split(r"(?<!\blit)(?<!\bMr)(?<!\bMs)(?<!\bDr)(?<!\betc)(?<=[.!?])\s+", text) if len(s.strip()) > 12]
     if not sents:
         return text
     if len(sents) <= 2 and len(text) < 200:
@@ -276,6 +276,8 @@ def chat():
         return jsonify({"reply": "Got it! What would you like to ask next?"})
     if raw_low in {"idk", "i dont know", "i don't know", "dunno", "not sure", "nothing", "nm", "nvm"}:
         return jsonify({"reply": "No worries! You can ask me about a topic, a quick fact, or just say hi."})
+    if re.search(r"\b(best thing|favorite|favourite|meaning of life)\b", raw_low):
+        return jsonify({"reply": "That depends on who you ask! Some people say good food, music, or spending time with friends and family. What about you?"})
     if m == "pulse":
         res = run_pulse(msg)
     elif m == "solo":
