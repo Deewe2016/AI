@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flux Code</title>
+  <title>Flux</title>
   <style>
     :root {
       --bg-main: #212121;
@@ -251,7 +251,7 @@
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand">Flux Code</div>
+    <div class="brand">Flux</div>
 
     <button class="nav-btn new-chat" onclick="newChat()">
       <span>+</span> <span>New chat</span>
@@ -291,10 +291,10 @@
 
     <div class="composer-wrap" id="composerWrap">
       <form class="composer" onsubmit="sendMessage(event)">
-        <input id="promptInput" type="text" placeholder="Message Flux Code" autocomplete="off" />
+        <input id="promptInput" type="text" placeholder="Message Flux" autocomplete="off" />
         <button class="send-btn" type="submit">&uarr;</button>
       </form>
-      <div class="disclaimer">Flux Code can make mistakes. Check important info.</div>
+      <div class="disclaimer">Flux can make mistakes. Check important info.</div>
     </div>
   </main>
 
@@ -341,7 +341,7 @@
     }
 
     function typeText(el, text, onDone) {
-      const listMatch = text.match(/^<ul class="harmony-list">([\s\S]*)<\/ul>$/);
+      const listMatch = (text || '').trim().match(/^<ul class="harmony-list">([\s\S]*)<\/ul>$/i);
       if (listMatch) {
         renderAssistantContent(el, text);
         if (onDone) onDone();
@@ -492,7 +492,7 @@
       codeView.style.display = "none";
       composer.style.display = "flex";
       const active = state.chats.find(c => c.id === state.activeChatId);
-      document.getElementById("topbarTitle").textContent = active ? active.title : "Flux Code";
+      document.getElementById("topbarTitle").textContent = active ? active.title : "Flux";
 
       if (!active || active.messages.length === 0) {
         emptyView.style.display = "flex";
