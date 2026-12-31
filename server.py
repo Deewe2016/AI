@@ -306,6 +306,14 @@ def chat():
         topic = m_like.group(1).strip()
         label = "STEM" if topic == "stem" else topic.capitalize()
         return jsonify({"reply": f"{label} is a great pick! What do you like most about it?"})
+
+    _is_question = bool(
+        raw_msg.strip().endswith("?")
+        or re.match(r"^(who|what|where|when|why|how|which|explain|define|tell me|can you)\b", raw_low)
+        or len(raw_low.split()) >= 4
+    )
+    if not _is_question and not re.match(r"^(hi|hey|hello|yo)\b", raw_low):
+        return jsonify({"reply": f"That sounds cool! Tell me more about {raw_low}, or ask me a question anytime."})
     if m == "pulse":
         res = run_pulse(msg)
     elif m == "solo":
