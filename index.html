@@ -340,6 +340,59 @@
       render();
     }
 
+    function typeText(el, text, onDone) {
+      const listMatch = text.match(/^<ul class="harmony-list">([\s\S]*)<\/ul>$/);
+      if (listMatch) {
+        renderAssistantContent(el, text);
+        if (onDone) onDone();
+        return;
+      }
+
+      let i = 0;
+      el.textContent = "";
+      const chatScroll = document.getElementById("chatScroll");
+      const timer = setInterval(() => {
+        i += 2;
+        el.textContent = text.slice(0, i);
+        chatScroll.scrollTop = chatScroll.scrollHeight;
+        if (i >= text.length) {
+          clearInterval(timer);
+          el.textContent = text;
+          if (onDone) onDone();
+        }
+      }, 14);
+    }
+
+    function newChat(projectId = null) {
+      inCodeView = false;
+      const id = "chat_" + Date.now();
+      state.chats.unshift({ id, title: "New chat", pinned: false, projectId, messages: [] });
+      state.activeChatId = id;
+      save();
+      render();
+      document.getElementById("promptInput").focus();
+    }
+
+    function openCodeView() {
+      inCodeView = true;
+      render();
+    }
+
+    function selectChat(id) {
+      inCodeView = false;
+      state.activeChatId = id;
+      save();
+      render();
+    }
+
+    function togglePin(id, e) {
+      e.stopPropagation();
+      const c = state.chats.find(x => x.id === id);
+      if (c) c.pinned = !c.pinned;
+      save();
+      render();
+    }
+
     function deleteChat(id, e) {
       e.stopPropagation();
       state.chats = state.chats.filter(x => x.id !== id);
