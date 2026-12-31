@@ -278,6 +278,10 @@ def chat():
         return jsonify({"reply": "No worries! You can ask me about a topic, a quick fact, or just say hi."})
     if re.search(r"\b(best thing|favorite|favourite|meaning of life)\b", raw_low):
         return jsonify({"reply": "That depends on who you ask! Some people say good food, music, or spending time with friends and family. What about you?"})
+    m_like = re.match(r"^(?:i\s+(?:really\s+)?(?:like|love|enjoy|prefer)|my\s+fav(?:ou?rite)?\s+is)\s+(.+)$", raw_low)
+    if m_like:
+        topic = m_like.group(1).strip()
+        return jsonify({"reply": f"{topic.upper() if topic == \"stem\" else topic.capitalize()} is a great pick! What do you like most about it?"})
     if m == "pulse":
         res = run_pulse(msg)
     elif m == "solo":
